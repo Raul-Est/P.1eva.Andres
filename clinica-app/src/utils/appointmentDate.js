@@ -20,3 +20,29 @@ export function formatAppointmentDate(value) {
 export function isFutureAppointment(value, now = new Date()) {
   return new Date(value).getTime() > now.getTime();
 }
+
+export function getAppointmentDay(value) {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4}) \d{2}:\d{2}:\d{2}$/.exec(value);
+  if (!match) return null;
+
+  const [, day, month, year] = match;
+  const formattedDay = `${year}-${month}-${day}`;
+  if (!formatDayForApi(formattedDay)) return null;
+  return formattedDay;
+}
+
+export function formatDayForApi(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+
+  const [, year, month, day] = match;
+  const date = new Date(Number(year), Number(month) - 1, Number(day));
+  // Date ajusta fechas imposibles, así que comprobamos que no haya cambiado el día.
+  if (date.getFullYear() !== Number(year) ||
+      date.getMonth() + 1 !== Number(month) ||
+      date.getDate() !== Number(day)) {
+    return null;
+  }
+
+  return `${day}/${month}/${year}`;
+}

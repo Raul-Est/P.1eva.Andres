@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { formatAppointmentDate, getNextHour, isFutureAppointment } from './appointmentDate.js';
+import { formatAppointmentDate, formatDayForApi, getAppointmentDay, getNextHour, isFutureAppointment } from './appointmentDate.js';
 
 test('starts at the next hour in local time', () => {
   assert.equal(getNextHour(new Date(2026, 10, 27, 10, 42)), '2026-11-27T11:00');
@@ -23,4 +23,18 @@ test('only accepts future appointments, including after time has passed', () => 
   assert.equal(isFutureAppointment('2026-11-27T11:00', new Date(2026, 10, 27, 11, 0)), false);
   assert.equal(isFutureAppointment('2026-11-27T11:00', new Date(2026, 10, 27, 11, 1)), false);
   assert.equal(isFutureAppointment('invalid', new Date(2026, 10, 27)), false);
+});
+
+test('converts appointment dates into calendar days', () => {
+  assert.equal(getAppointmentDay('27/11/2026 12:00:00'), '2026-11-27');
+  assert.equal(getAppointmentDay('31/02/2026 12:00:00'), null);
+  assert.equal(getAppointmentDay('invalid'), null);
+});
+
+test('formats a selected day for the API', () => {
+  assert.equal(formatDayForApi('2026-11-27'), '27/11/2026');
+  assert.equal(formatDayForApi('2028-02-29'), '29/02/2028');
+  assert.equal(formatDayForApi('2026-02-29'), null);
+  assert.equal(formatDayForApi('2026-02-31'), null);
+  assert.equal(formatDayForApi(''), null);
 });

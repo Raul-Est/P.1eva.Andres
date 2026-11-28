@@ -1,3 +1,49 @@
+# Levantar API desde VScode
+
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+$env:MONGODB_URI = "mongodb://localhost:27017/"
+.\.venv\Scripts\python.exe migrations\001_init_clinica.py
+.\.venv\Scripts\python.exe application.py
+
+# Levantar proyecto React
+
+cd C:\REPOS\P.1eva.Andres\clinica-app
+
+npm run dev
+
+## Calendario y citas por día
+
+El calendario muestra el número de citas activas por día. Selecciona un día para abrir
+la consulta de citas por fecha y pulsa «Buscar». La aplicación necesita la API levantada
+y una sesión iniciada.
+
+## ERROR WINDOWS DEFENDER BLOQUEA DEPENDENCIAS de vite (Rolldown)
+
+Remove-Item -Recurse -Force node_modules
+Remove-Item -Force package-lock.json
+npm install --save-dev vite@6.4.1 @vitejs/plugin-react@4.7.0
+
+npm run build
+npm run dev
+
+Remove-Item -Force package-lock.json
+npm install --save-dev vite@6.4.1 @vitejs/plugin-react@4.7.0
+npm run build
+npm run dev
+
+### Actualizar Vite desde powerShell
+
+cd C:\REPOS\P.1eva.Andres\clinica-app
+
+npm install --save-dev vite@^6.1.0 @vitejs/plugin-react@^4.3.4
+Remove-Item -Recurse -Force node_modules
+Remove-Item -Force package-lock.json
+
+npm run build
+npm run dev
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
