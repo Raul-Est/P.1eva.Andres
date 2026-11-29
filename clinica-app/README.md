@@ -15,9 +15,9 @@ npm run dev
 
 ## Calendario y citas por día
 
-El calendario muestra el número de citas activas por día. Selecciona un día para abrir
-la consulta de citas por fecha y pulsa «Buscar». La aplicación necesita la API levantada
-y una sesión iniciada.
+El calendario muestra el número de citas activas por día. Al seleccionar un día se
+abren sus citas automáticamente. Para consultar otra fecha, selecciónala y pulsa
+«Buscar». La aplicación necesita la API levantada y una sesión iniciada.
 
 ## ERROR WINDOWS DEFENDER BLOQUEA DEPENDENCIAS de vite (Rolldown)
 

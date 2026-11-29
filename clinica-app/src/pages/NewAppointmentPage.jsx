@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'react-toastify';
 import { createAppointment } from '../services/appointmentService';
-import { formatAppointmentDate, getNextHour, isFutureAppointment } from '../utils/appointmentDate';
+import { formatAppointmentDate, getNextHour, isFutureAppointment } from '../utils/dateFormatter';
 
 export default function NewAppointmentPage() {
   const [center, setCenter] = useState('');

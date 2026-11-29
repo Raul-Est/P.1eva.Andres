@@ -1,38 +1,54 @@
-import { parse, format } from 'date-fns';
+import { addHours, format, isAfter, isValid, parse, startOfHour } from 'date-fns';
 import { es } from 'date-fns/locale';
 
-// Convierte string DD/MM/YYYY HH:mm:ss de la API a objeto Date
-export const parsearFechaAPI = (fechaString) => {
-  if (!fechaString) return null;
-  return parse(fechaString, 'dd/MM/yyyy HH:mm:ss', new Date());
-};
+const API_DATE_FORMAT = 'dd/MM/yyyy';
+const API_DATE_TIME_FORMAT = 'dd/MM/yyyy HH:mm:ss';
+const INPUT_DATE_FORMAT = 'yyyy-MM-dd';
+const INPUT_DATE_TIME_FORMAT = "yyyy-MM-dd'T'HH:mm";
 
-// Convierte Date a formato DD/MM/YYYY HH:mm:ss para enviar a la API
-export const formatearParaAPI = (date) => {
-  if (!date) return null;
-  return format(date, 'dd/MM/yyyy HH:mm:ss');
-};
+function parseDate(value, dateFormat) {
+  if (!value) return null;
 
-// Convierte Date a formato legible para mostrar (ej: 26 de noviembre de 2026)
-export const formatearFechaLegible = (date) => {
-  if (!date) return null;
-  return format(date, "d 'de' MMMM 'de' yyyy", { locale: es });
-};
+  const date = parse(value, dateFormat, new Date());
+  if (!isValid(date) || format(date, dateFormat) !== value) return null;
 
-// Convierte Date a formato corto (ej: 26/11/2026)
-export const formatearFechaCorta = (date) => {
-  if (!date) return null;
-  return format(date, 'dd/MM/yyyy');
-};
+  return date;
+}
 
-// Convierte Date a solo hora (ej: 14:30)
-export const formatearHora = (date) => {
-  if (!date) return null;
-  return format(date, 'HH:mm');
-};
+export function getNextHour(now = new Date()) {
+  return format(addHours(startOfHour(now), 1), INPUT_DATE_TIME_FORMAT);
+}
 
-// Convierte Date a fecha y hora legible (ej: 26/11/2026 14:30)
-export const formatearFechaHora = (date) => {
-  if (!date) return null;
-  return format(date, 'dd/MM/yyyy HH:mm');
-};
+export function formatAppointmentDate(value) {
+  const date = parseDate(value, INPUT_DATE_TIME_FORMAT);
+  if (!date || format(date, 'mm') !== '00') return null;
+
+  return format(date, API_DATE_TIME_FORMAT);
+}
+
+export function isFutureAppointment(value, now = new Date()) {
+  const date = parseDate(value, INPUT_DATE_TIME_FORMAT);
+  return date !== null && isAfter(date, now);
+}
+
+export function getAppointmentDay(value) {
+  const date = parseDate(value, API_DATE_TIME_FORMAT);
+  return date ? format(date, INPUT_DATE_FORMAT) : null;
+}
+
+export function formatDayForApi(value) {
+  const date = parseDate(value, INPUT_DATE_FORMAT);
+  return date ? format(date, API_DATE_FORMAT) : null;
+}
+
+export function formatApiDateTime(value) {
+  const date = parseDate(value, API_DATE_TIME_FORMAT);
+  return date ? format(date, 'dd/MM/yyyy HH:mm') : value || '';
+}
+
+export function formatProfileDate(value) {
+  const date = parseDate(value, API_DATE_FORMAT);
+  return date
+    ? format(date, "d 'de' MMMM 'de' yyyy", { locale: es })
+    : value || '';
+}

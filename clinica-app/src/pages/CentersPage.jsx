@@ -17,7 +17,7 @@ export default function CentersPage() {
         setLoading(true);
         const data = await getCenters(controller.signal);
         setCenters(data);
-      } catch (error) {
+      } catch {
         toast.error('Error al cargar centros');
       } finally {
         setLoading(false);
@@ -45,7 +45,7 @@ export default function CentersPage() {
       
       const data = await getCenters();
       setCenters(data);
-    } catch (error) {
+    } catch {
       toast.error('Error al crear centro');
     }
   };

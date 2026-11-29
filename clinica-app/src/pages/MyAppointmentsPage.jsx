@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { getMyAppointments, deleteAppointment } from '../services/appointmentService';
+import { formatApiDateTime } from '../utils/dateFormatter';
 
 export default function MyAppointmentsPage() {
   const [appointments, setAppointments] = useState([]);
@@ -14,7 +15,7 @@ export default function MyAppointmentsPage() {
         setLoading(true);
         const data = await getMyAppointments(controller.signal);
         setAppointments(data);
-      } catch (error) {
+      } catch {
         toast.error('Error al cargar citas');
       } finally {
         setLoading(false);
@@ -33,7 +34,7 @@ export default function MyAppointmentsPage() {
       const data = await getMyAppointments();
       setAppointments(data);
       setLoading(false);
-    } catch (error) {
+    } catch {
       toast.error('Error al cancelar cita');
       setLoading(false);
     }
@@ -60,7 +61,7 @@ export default function MyAppointmentsPage() {
             {appointments.map((apt, idx) => (
               <tr key={idx} style={{ borderBottom: '1px solid #eee' }}>
                 <td style={{ padding: '10px' }}>{apt.center}</td>
-                <td style={{ padding: '10px' }}>{apt.date}</td>
+                <td style={{ padding: '10px' }}>{formatApiDateTime(apt.date)}</td>
                 <td style={{ textAlign: 'center', padding: '10px' }}>
                   <button
                     onClick={() => handleDelete(apt.center, apt.date)}

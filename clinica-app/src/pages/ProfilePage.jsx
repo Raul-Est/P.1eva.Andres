@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getProfile } from '../services/userService';
 import { toast } from 'react-toastify';
+import { formatProfileDate } from '../utils/dateFormatter';
 
 export default function ProfilePage() {
   const [profile, setProfile] = useState(null);
@@ -14,7 +15,7 @@ export default function ProfilePage() {
       try {
         const data = await getProfile(controller.signal);
         setProfile(data);
-      } catch (error) {
+      } catch {
         toast.error('Error al cargar perfil');
       } finally {
         setLoading(false);
@@ -37,7 +38,7 @@ export default function ProfilePage() {
           <p><strong>Nombre:</strong> {profile.name}</p>
           <p><strong>Email:</strong> {profile.email}</p>
           <p><strong>Teléfono:</strong> {profile.phone}</p>
-          <p><strong>Fecha de nacimiento:</strong> {profile.date}</p>
+          <p><strong>Fecha de nacimiento:</strong> {formatProfileDate(profile.date)}</p>
         </div>
       )}
 

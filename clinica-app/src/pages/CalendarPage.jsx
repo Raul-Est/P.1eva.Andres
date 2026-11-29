@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { addMonths, format, getDay, getDaysInMonth, setDate, startOfMonth } from 'date-fns';
+import { es } from 'date-fns/locale';
 import { getAllAppointments } from '../services/appointmentService';
-import { getAppointmentDay } from '../utils/appointmentDate';
+import { getAppointmentDay } from '../utils/dateFormatter';
 
 export default function CalendarPage() {
-  const [month, setMonth] = useState(() => {
-    const today = new Date();
-    return new Date(today.getFullYear(), today.getMonth(), 1);
-  });
+  const [month, setMonth] = useState(() => startOfMonth(new Date()));
   const [appointments, setAppointments] = useState(null);
   const [error, setError] = useState('');
 
@@ -38,8 +37,8 @@ export default function CalendarPage() {
   }, []);
 
   // JavaScript empieza la semana en domingo; el calendario empieza en lunes.
-  const firstDay = (month.getDay() + 6) % 7;
-  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const firstDay = (getDay(month) + 6) % 7;
+  const daysInMonth = getDaysInMonth(month);
   const weeks = [];
   for (let firstDayOfWeek = 1 - firstDay; firstDayOfWeek <= daysInMonth; firstDayOfWeek += 7) {
     const week = [];
@@ -55,7 +54,7 @@ export default function CalendarPage() {
   }
 
   const changeMonth = (offset) => {
-    setMonth(new Date(month.getFullYear(), month.getMonth() + offset, 1));
+    setMonth(startOfMonth(addMonths(month, offset)));
   };
 
   return (
@@ -64,7 +63,7 @@ export default function CalendarPage() {
       <div>
         <button type="button" onClick={() => changeMonth(-1)}>Mes anterior</button>
         {' '}
-        <strong>{month.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</strong>
+        <strong>{format(month, 'MMMM yyyy', { locale: es })}</strong>
         {' '}
         <button type="button" onClick={() => changeMonth(1)}>Mes siguiente</button>
       </div>
@@ -81,7 +80,7 @@ export default function CalendarPage() {
               <tr key={index}>
                 {week.map((day, column) => {
                   if (day === null) return <td key={column} />;
-                  const date = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                  const date = format(setDate(month, day), 'yyyy-MM-dd');
                   const count = appointments.filter((appointmentDay) => appointmentDay === date).length;
                   return (
                     <td key={column} style={{ border: '1px solid #ccc', padding: '10px' }}>
