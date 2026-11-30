@@ -1,12 +1,37 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { createAppointment } from '../services/appointmentService';
+import { getCenters } from '../services/centerService';
 import { formatAppointmentDate, getNextHour, isFutureAppointment } from '../utils/dateFormatter';
 
 export default function NewAppointmentPage() {
   const [center, setCenter] = useState('');
+  const [centers, setCenters] = useState([]);
+  const [loadingCenters, setLoadingCenters] = useState(true);
   const [date, setDate] = useState(getNextHour);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadCenters = async () => {
+      try {
+        const data = await getCenters();
+        if (!Array.isArray(data)) {
+          toast.error('La API devolvió una lista de centros inválida');
+          return;
+        }
+        if (active) setCenters(data);
+      } catch {
+        if (active) toast.error('Error al cargar centros');
+      } finally {
+        if (active) setLoadingCenters(false);
+      }
+    };
+
+    loadCenters();
+    return () => { active = false; };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -47,12 +72,13 @@ export default function NewAppointmentPage() {
 
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
         <div>
-          <label style={{ display: 'block', marginBottom: '5px' }}>Centro Médico</label>
-          <input
-            type="text"
+          <label htmlFor="center" style={{ display: 'block', marginBottom: '5px' }}>Centro Médico</label>
+          <select
+            id="center"
             value={center}
             onChange={(e) => setCenter(e.target.value)}
-            placeholder="Nombre del centro"
+            disabled={loadingCenters || centers.length === 0}
+            required
             style={{
               width: '100%',
               padding: '10px',
@@ -60,7 +86,17 @@ export default function NewAppointmentPage() {
               borderRadius: '4px',
               boxSizing: 'border-box'
             }}
-          />
+          >
+            <option value="">
+              {loadingCenters ? 'Cargando centros...' : 'Selecciona un centro'}
+            </option>
+            {centers.map((item) => (
+              <option key={item.name} value={item.name}>{item.name}</option>
+            ))}
+          </select>
+          {!loadingCenters && centers.length === 0 && (
+            <p>No hay centros disponibles.</p>
+          )}
         </div>
 
         <div>
